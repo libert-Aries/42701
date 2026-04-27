@@ -143,7 +143,7 @@
           
           <div class="form-footer">
             <span>已有账户？</span>
-            <router-link to="/login" class="login-link">立即登录</router-link>
+            <span class="login-link" @click="goToLogin">立即登录</span>
           </div>
         </div>
       </div>
@@ -243,6 +243,13 @@ const handleRegister = async () => {
       }
     }
   })
+}
+
+const goToLogin = () => {
+  if (registerFormRef.value) {
+    registerFormRef.value.clearValidate()
+  }
+  router.push('/login')
 }
 </script>
 
@@ -427,6 +434,7 @@ const handleRegister = async () => {
   text-decoration: none;
   font-weight: 500;
   margin-left: 5px;
+  cursor: pointer;
 }
 
 .login-link:hover {

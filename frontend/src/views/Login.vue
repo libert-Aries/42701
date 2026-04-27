@@ -86,7 +86,7 @@
           
           <div class="form-footer">
             <span>还没有账户？</span>
-            <router-link to="/register" class="register-link">立即注册</router-link>
+            <span class="register-link" @click="goToRegister">立即注册</span>
           </div>
         </div>
       </div>
@@ -136,11 +136,19 @@ const handleLogin = async () => {
         router.push('/')
       } catch (error) {
         console.error('登录失败:', error)
+        // 错误已经在request拦截器中提示了，这里不需要再提示
       } finally {
         loading.value = false
       }
     }
   })
+}
+
+const goToRegister = () => {
+  if (loginFormRef.value) {
+    loginFormRef.value.clearValidate()
+  }
+  router.push('/register')
 }
 </script>
 
@@ -317,6 +325,7 @@ const handleLogin = async () => {
   text-decoration: none;
   font-weight: 500;
   margin-left: 5px;
+  cursor: pointer;
 }
 
 .register-link:hover {

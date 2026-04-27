@@ -70,7 +70,7 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
-import { getSystemInfo, testRedis, sayHello, echoData } from '../api/test'
+import { getSystemInfo, testRedis as testRedisApi, sayHello, echoData } from '../api/test'
 import { ElMessage } from 'element-plus'
 
 const helloName = ref('')
@@ -99,7 +99,7 @@ const testSystemInfo = async () => {
 
 const testRedis = async () => {
   try {
-    const res = await testRedis()
+    const res = await testRedisApi()
     responseResult.value = formatResult(res)
     ElMessage.success('Redis测试接口测试成功')
   } catch (error) {

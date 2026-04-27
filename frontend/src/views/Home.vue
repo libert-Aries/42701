@@ -1,9 +1,48 @@
 <template>
   <div class="home-container">
-    <el-card class="header-card">
-      <h1 class="title">实验室管理系统</h1>
-      <p class="subtitle">前后端联调测试页面</p>
-    </el-card>
+    <el-header class="main-header">
+      <div class="header-content">
+        <div class="logo-section">
+          <el-icon size="32" :color="'#409EFF'">
+            <OfficeBuilding />
+          </el-icon>
+          <span class="system-name">实验室管理系统</span>
+        </div>
+        <div class="user-section">
+          <el-dropdown @command="handleCommand">
+            <span class="user-info">
+              <el-avatar :size="36" :style="{ backgroundColor: '#409EFF' }">
+                <el-icon :size="20">
+                  <UserFilled />
+                </el-icon>
+              </el-avatar>
+              <span class="username">{{ userInfo?.nickname || userInfo?.username }}</span>
+              <el-icon class="dropdown-icon">
+                <ArrowDown />
+              </el-icon>
+            </span>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="profile">
+                  <el-icon><User /></el-icon>
+                  个人信息
+                </el-dropdown-item>
+                <el-dropdown-item divided command="logout">
+                  <el-icon><SwitchButton /></el-icon>
+                  退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
+      </div>
+    </el-header>
+    
+    <el-main class="main-content">
+      <el-card class="header-card">
+        <h1 class="title">欢迎回来，{{ userInfo?.nickname || userInfo?.username }}</h1>
+        <p class="subtitle">前后端联调测试页面</p>
+      </el-card>
 
     <el-row :gutter="20">
       <el-col :span="12">
@@ -65,22 +104,59 @@
         <p v-else class="empty-tip">点击上方按钮测试接口，响应结果将显示在这里</p>
       </div>
     </el-card>
+    </el-main>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { getSystemInfo, testRedis as testRedisApi, sayHello, echoData } from '../api/test'
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { getUserInfo, clearStorage } from '../utils/storage'
+import { 
+  OfficeBuilding, 
+  User, 
+  UserFilled, 
+  ArrowDown, 
+  SwitchButton 
+} from '@element-plus/icons-vue'
 
+const router = useRouter()
 const helloName = ref('')
 const responseResult = ref('')
+const userInfo = ref(null)
 
 const postData = reactive({
   name: '',
   age: 18,
   description: ''
 })
+
+onMounted(() => {
+  const info = getUserInfo()
+  if (info) {
+    userInfo.value = info
+  }
+})
+
+const handleCommand = (command) => {
+  if (command === 'logout') {
+    ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    }).then(() => {
+      clearStorage()
+      ElMessage.success('已退出登录')
+      router.push('/login')
+    }).catch(() => {
+      // 用户取消
+    })
+  } else if (command === 'profile') {
+    ElMessage.info('个人信息功能开发中')
+  }
+}
 
 const formatResult = (data) => {
   return JSON.stringify(data, null, 2)
@@ -151,25 +227,99 @@ const clearResult = () => {
 
 <style scoped>
 .home-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f5f7fa;
+}
+
+.main-header {
+  height: 64px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 0 30px;
+}
+
+.header-content {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.system-name {
+  font-size: 20px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.user-section {
+  display: flex;
+  align-items: center;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 8px;
+  transition: background-color 0.3s;
+}
+
+.user-info:hover {
+  background-color: #f5f7fa;
+}
+
+.username {
+  font-size: 14px;
+  color: #606266;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown-icon {
+  color: #909399;
+  font-size: 12px;
+}
+
+.main-content {
+  flex: 1;
+  overflow-y: auto;
   padding: 20px;
-  max-width: 1400px;
-  margin: 0 auto;
 }
 
 .header-card {
   margin-bottom: 20px;
   text-align: center;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #fff;
+  border: none;
 }
 
-.title {
-  font-size: 32px;
-  color: #303133;
+.header-card :deep(.el-card__body) {
+  padding: 30px 20px;
+}
+
+.header-card .title {
+  font-size: 28px;
+  color: #fff;
   margin-bottom: 10px;
 }
 
-.subtitle {
-  font-size: 16px;
-  color: #909399;
+.header-card .subtitle {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .test-card {

@@ -246,10 +246,14 @@ const handleRegister = async () => {
 }
 
 const goToLogin = () => {
+  console.log('点击立即登录，准备跳转到登录页面')
   if (registerFormRef.value) {
     registerFormRef.value.clearValidate()
   }
-  router.push('/login')
+  router.push('/login').catch(err => {
+    console.error('路由跳转失败:', err)
+    ElMessage.error('页面跳转失败，请刷新重试')
+  })
 }
 </script>
 

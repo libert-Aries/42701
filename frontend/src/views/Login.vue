@@ -99,7 +99,7 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { login } from '../api/user'
-import { setToken, setUserInfo } from '../utils/storage'
+import { setToken, setUserInfo, clearStorage } from '../utils/storage'
 import { User, Lock, OfficeBuilding, Promotion, Cpu } from '@element-plus/icons-vue'
 
 const router = useRouter()
@@ -145,10 +145,16 @@ const handleLogin = async () => {
 }
 
 const goToRegister = () => {
+  console.log('点击立即注册，准备跳转到注册页面')
   if (loginFormRef.value) {
     loginFormRef.value.clearValidate()
   }
-  router.push('/register')
+  clearStorage()
+  console.log('已清除登录状态，准备跳转到注册页面')
+  router.push('/register').catch(err => {
+    console.error('路由跳转失败:', err)
+    ElMessage.error('页面跳转失败，请刷新重试')
+  })
 }
 </script>
 

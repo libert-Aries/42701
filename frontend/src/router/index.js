@@ -37,20 +37,26 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
+  console.log('路由守卫: to=', to.path, 'from=', from.path)
   document.title = to.meta.title || '实验室管理系统'
   
   const token = getToken()
+  console.log('当前token:', token ? '存在' : '不存在')
   
   if (to.meta.requiresAuth) {
     if (token) {
+      console.log('已登录，允许访问:', to.path)
       next()
     } else {
+      console.log('未登录，重定向到登录页')
       next('/login')
     }
   } else {
     if (token && (to.path === '/login' || to.path === '/register')) {
+      console.log('已登录，访问登录/注册页，重定向到首页')
       next('/')
     } else {
+      console.log('允许访问:', to.path)
       next()
     }
   }

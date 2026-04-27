@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
+import { getToken } from './storage'
 
 const request = axios.create({
   baseURL: 'http://localhost:8080',
@@ -11,6 +12,10 @@ const request = axios.create({
 
 request.interceptors.request.use(
   config => {
+    const token = getToken()
+    if (token) {
+      config.headers['Authorization'] = 'Bearer ' + token
+    }
     return config
   },
   error => {
